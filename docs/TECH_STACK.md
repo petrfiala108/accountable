@@ -104,13 +104,6 @@ All steps run in Python, in timestamp order, and take milliseconds per measureme
 - Run locally: a single user on a single instance, with no deployment target for the MVP
 - Every stage below must have automated validation tests before the next one starts
 
-## Build order
-
-1. **Walking skeleton:** the whole chain end to end in its simplest form: geometry and material files, a steady-state 1D model, one critical location with a simple stress model, fatigue damage, SQLite, API, one chart and one 3D marker. Problems with connecting the parts show up early.
-2. **Transient 1D model:** fluid and wall temperature histories, checked against the energy balance and an analytical solution
-3. **CalculiX and the stress ROM:** step responses for all critical locations and inputs, sliding window, flow-level interpolation, validated against direct transient runs
-4. **Damage:** the full EN 13445 fatigue procedure (multiaxial ranges, corrections, plasticity), creep, combined damage
-5. **Complete dashboard and exports:** all charts, markers, time slider, validity flags, STEP and CSV exports
 
 ## Later (beyond the MVP)
 
