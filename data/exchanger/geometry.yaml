@@ -1,0 +1,77 @@
+# Example exchanger. Every value here is MADE UP to build and test the chain.
+# Replace with the real exchanger's data before any validation (spec R11, open question 3).
+name: Example exchanger E-101
+version: 1
+example: true
+
+shell:
+  inner_diameter_mm: 800.0
+  thickness_mm: 12.0
+  length_mm: 6000.0          # between the tubesheets
+channel:
+  inner_diameter_mm: 800.0
+  thickness_mm: 14.0
+  length_mm: 800.0
+tubesheet:
+  thickness_mm: 80.0
+tubes:
+  count: 400
+  outer_diameter_mm: 19.05
+  wall_mm: 1.65
+
+fluids:                      # CoolProp names
+  tube: Water
+  shell: Water
+
+materials:                   # part -> grade in materials.yaml
+  shell: P265GH
+  channel: P265GH
+  tubesheet: P355GH
+  tubes: P235GH
+  nozzles: P265GH
+
+# Axis x along the exchanger: tubesheet A at x = 0 (tube inlet), tubesheet B at x = shell length.
+# The tube fluid flows +x, the shell fluid flows -x (counterflow).
+segments: 20
+
+locations:
+  - id: tubesheet_shell
+    name: Tubesheet to shell
+    position_mm: [0.0, 412.0, 0.0]
+    part: tubesheet
+    stress_type: structural
+    weld_class: 71
+    thickness_mm: 12.0
+    bc: {segment: 0}
+  - id: tube_tubesheet
+    name: Tube to tubesheet
+    position_mm: [0.0, 0.0, 0.0]
+    part: tubesheet
+    stress_type: structural
+    weld_class: 63
+    thickness_mm: 1.65
+    bc: {segment: 0}
+  - id: shell_inlet_nozzle
+    name: Shell inlet nozzle
+    position_mm: [5500.0, 412.0, 0.0]
+    part: nozzles
+    stress_type: structural
+    weld_class: 71
+    thickness_mm: 12.0
+    bc: {segment: 19}
+  - id: shell_body
+    name: Shell body
+    position_mm: [3000.0, 0.0, 406.0]
+    part: shell
+    stress_type: total
+    surface: as_rolled
+    thickness_mm: 12.0
+    bc: {segment: 10}
+
+flow_levels:                 # mass flows of the precomputed step responses
+  tube_kg_s: [2.4, 4.8, 7.2, 9.6, 14.4]
+  shell_kg_s: [6.0, 12.0, 18.0, 24.0, 36.0]
+
+design:
+  tube:  {flow_kg_s: 12.0, pressure_bar_g: 20.0, temperature_c: 180.0}
+  shell: {flow_kg_s: 30.0, pressure_bar_g: 6.0, temperature_c: 95.0}

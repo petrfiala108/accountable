@@ -1,0 +1,21 @@
+{
+  "name": "exchanger-twin",
+  "private": true,
+  "workspaces": ["frontend"],
+  "scripts": {
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:quick": "npm run test:backend:quick && npm run test:frontend",
+    "test:backend": "uv run --directory backend pytest && uv run --directory precompute pytest",
+    "test:backend:quick": "uv run --directory backend pytest -m \"not slow\" && uv run --directory precompute pytest -m \"not slow\"",
+    "test:frontend": "npm run test --workspace frontend",
+    "test:e2e": "npm run build --workspace frontend && playwright test",
+    "lint": "uv run --directory backend ruff check src tests && uv run --directory backend mypy src && uv run --directory precompute ruff check src tests && npm run lint --workspace frontend",
+    "precompute:synthetic": "uv run --directory precompute precompute synthetic",
+    "gen:api": "uv run --directory backend twin openapi --output ../frontend/src/api/openapi.json && openapi-typescript frontend/src/api/openapi.json -o frontend/src/api/schema.d.ts",
+    "dev": "node scripts/dev.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "openapi-typescript": "7.13.0"
+  }
+}

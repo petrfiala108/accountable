@@ -1,0 +1,890 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Exchanger twin",
+    "description": "Not validated. Not for safety decisions or EN 13445 compliance.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/measurements": {
+      "post": {
+        "tags": ["measurements"],
+        "summary": "Ingest one measurement or a batch",
+        "operationId": "post_measurements_api_measurements_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MeasurementIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BatchIn"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Out of order or conflicting duplicate"
+          },
+          "413": {
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/results": {
+      "get": {
+        "tags": ["results"],
+        "summary": "Get Results",
+        "operationId": "get_results_api_results_get",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Location"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "resolution",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "1s",
+              "title": "Resolution"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": ["state"],
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/locations": {
+      "get": {
+        "tags": ["state"],
+        "summary": "Locations",
+        "operationId": "locations_api_locations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LocationOut"
+                  },
+                  "type": "array",
+                  "title": "Response Locations Api Locations Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/state": {
+      "get": {
+        "tags": ["state"],
+        "summary": "Get State",
+        "operationId": "get_state_api_state_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stream": {
+      "get": {
+        "tags": ["stream"],
+        "summary": "Stream",
+        "operationId": "stream_api_stream_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ExchangerOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "example": {
+            "type": "boolean",
+            "title": "Example"
+          },
+          "geometry_version": {
+            "type": "integer",
+            "title": "Geometry Version"
+          },
+          "calibration_version": {
+            "type": "integer",
+            "title": "Calibration Version"
+          },
+          "shell_length_mm": {
+            "type": "number",
+            "title": "Shell Length Mm"
+          },
+          "shell_inner_diameter_mm": {
+            "type": "number",
+            "title": "Shell Inner Diameter Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "example",
+          "geometry_version",
+          "calibration_version",
+          "shell_length_mm",
+          "shell_inner_diameter_mm"
+        ],
+        "title": "ExchangerOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": ["status"],
+        "title": "HealthOut"
+      },
+      "IngestOut": {
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          },
+          "duplicates": {
+            "type": "integer",
+            "title": "Duplicates"
+          },
+          "last_timestamp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Timestamp"
+          }
+        },
+        "type": "object",
+        "required": ["accepted", "duplicates", "last_timestamp"],
+        "title": "IngestOut"
+      },
+      "LocationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "position_mm": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Position Mm"
+          },
+          "part": {
+            "type": "string",
+            "title": "Part"
+          },
+          "stress_type": {
+            "type": "string",
+            "title": "Stress Type"
+          },
+          "weld_class": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weld Class"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surface"
+          }
+        },
+        "type": "object",
+        "required": ["id", "name", "position_mm", "part", "stress_type", "weld_class", "surface"],
+        "title": "LocationOut"
+      },
+      "LocationStateOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          },
+          "sigma_eq_mpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma Eq Mpa",
+            "description": "Tresca equivalent of the stress tensor (MPa)"
+          },
+          "metal_temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metal Temperature C"
+          },
+          "utilisation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilisation",
+            "description": "sigma_eq / Rp0.2/T at the metal temperature"
+          },
+          "fatigue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fatigue"
+          },
+          "creep": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creep"
+          },
+          "damage_total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Damage Total",
+            "description": "D_f + D_c, MVP approximation"
+          },
+          "time_not_assessed_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Not Assessed S"
+          },
+          "flags": {
+            "type": "integer",
+            "title": "Flags"
+          },
+          "flag_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flag Names"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "timestamp",
+          "sigma_eq_mpa",
+          "metal_temperature_c",
+          "utilisation",
+          "fatigue",
+          "creep",
+          "damage_total",
+          "time_not_assessed_s",
+          "flags",
+          "flag_names",
+          "reasons",
+          "valid"
+        ],
+        "title": "LocationStateOut"
+      },
+      "ResultPoint": {
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "tube_temperature_c": {
+            "type": "number",
+            "title": "Tube Temperature C"
+          },
+          "tube_htc_w_m2k": {
+            "type": "number",
+            "title": "Tube Htc W M2K"
+          },
+          "shell_temperature_c": {
+            "type": "number",
+            "title": "Shell Temperature C"
+          },
+          "shell_htc_w_m2k": {
+            "type": "number",
+            "title": "Shell Htc W M2K"
+          },
+          "metal_temperature_c": {
+            "type": "number",
+            "title": "Metal Temperature C"
+          },
+          "sxx_mpa": {
+            "type": "number",
+            "title": "Sxx Mpa"
+          },
+          "syy_mpa": {
+            "type": "number",
+            "title": "Syy Mpa"
+          },
+          "szz_mpa": {
+            "type": "number",
+            "title": "Szz Mpa"
+          },
+          "sxy_mpa": {
+            "type": "number",
+            "title": "Sxy Mpa"
+          },
+          "syz_mpa": {
+            "type": "number",
+            "title": "Syz Mpa"
+          },
+          "sxz_mpa": {
+            "type": "number",
+            "title": "Sxz Mpa"
+          },
+          "sigma_eq_mpa": {
+            "type": "number",
+            "title": "Sigma Eq Mpa"
+          },
+          "sigma_n_mpa": {
+            "type": "number",
+            "title": "Sigma N Mpa"
+          },
+          "utilisation": {
+            "type": "number",
+            "title": "Utilisation"
+          },
+          "flags": {
+            "type": "integer",
+            "title": "Flags"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timestamp",
+          "tube_temperature_c",
+          "tube_htc_w_m2k",
+          "shell_temperature_c",
+          "shell_htc_w_m2k",
+          "metal_temperature_c",
+          "sxx_mpa",
+          "syy_mpa",
+          "szz_mpa",
+          "sxy_mpa",
+          "syz_mpa",
+          "sxz_mpa",
+          "sigma_eq_mpa",
+          "sigma_n_mpa",
+          "utilisation",
+          "flags",
+          "valid"
+        ],
+        "title": "ResultPoint"
+      },
+      "ResultsOut": {
+        "properties": {
+          "location": {
+            "type": "string",
+            "title": "Location"
+          },
+          "resolution": {
+            "type": "string",
+            "title": "Resolution"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/ResultPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": ["location", "resolution", "points"],
+        "title": "ResultsOut"
+      },
+      "RunOut": {
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "rom_key": {
+            "type": "string",
+            "title": "Rom Key"
+          },
+          "rom_kind": {
+            "type": "string",
+            "title": "Rom Kind"
+          },
+          "created": {
+            "type": "string",
+            "title": "Created"
+          },
+          "software_version": {
+            "type": "string",
+            "title": "Software Version"
+          },
+          "initial_state_mode": {
+            "type": "string",
+            "title": "Initial State Mode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fingerprint",
+          "rom_key",
+          "rom_kind",
+          "created",
+          "software_version",
+          "initial_state_mode"
+        ],
+        "title": "RunOut"
+      },
+      "StateOut": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/RunOut"
+          },
+          "exchanger": {
+            "$ref": "#/components/schemas/ExchangerOut"
+          },
+          "worker": {
+            "$ref": "#/components/schemas/WorkerOut"
+          },
+          "measurement_count": {
+            "type": "integer",
+            "title": "Measurement Count"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "safety_notice": {
+            "type": "string",
+            "title": "Safety Notice"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/LocationStateOut"
+            },
+            "type": "array",
+            "title": "Locations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "exchanger",
+          "worker",
+          "measurement_count",
+          "method",
+          "safety_notice",
+          "locations"
+        ],
+        "title": "StateOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      },
+      "WorkerOut": {
+        "properties": {
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          },
+          "lag_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lag S",
+            "description": "newest received - newest processed timestamp (s)"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "last_processed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Processed"
+          },
+          "last_received": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Received"
+          }
+        },
+        "type": "object",
+        "required": ["worker", "lag_s", "error", "last_processed", "last_received"],
+        "title": "WorkerOut"
+      },
+      "BatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "measurements": {
+            "description": "ascending time order, at most 3,600",
+            "items": {
+              "$ref": "#/components/schemas/MeasurementIn"
+            },
+            "title": "Measurements",
+            "type": "array"
+          }
+        },
+        "required": ["measurements"],
+        "title": "BatchIn",
+        "type": "object"
+      },
+      "MeasurementIn": {
+        "additionalProperties": false,
+        "example": {
+          "shell": {
+            "flow_kg_s": 30.0,
+            "pressure_bar_g": 6.0,
+            "temperature_c": 95.0
+          },
+          "timestamp": "2026-12-08T10:15:00+01:00",
+          "tube": {
+            "flow_kg_s": 12.0,
+            "pressure_bar_g": 20.0,
+            "temperature_c": 180.0
+          }
+        },
+        "properties": {
+          "timestamp": {
+            "description": "ISO 8601 with a time zone; stored in UTC",
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "tube": {
+            "$ref": "#/components/schemas/SideIn"
+          },
+          "shell": {
+            "$ref": "#/components/schemas/SideIn"
+          }
+        },
+        "required": ["timestamp", "tube", "shell"],
+        "title": "MeasurementIn",
+        "type": "object"
+      },
+      "SideIn": {
+        "additionalProperties": false,
+        "properties": {
+          "flow_kg_s": {
+            "title": "Flow Kg S",
+            "type": "number"
+          },
+          "pressure_bar_g": {
+            "title": "Pressure Bar G",
+            "type": "number"
+          },
+          "temperature_c": {
+            "title": "Temperature C",
+            "type": "number"
+          },
+          "outlet_temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Outlet Temperature C"
+          },
+          "outlet_pressure_bar_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Outlet Pressure Bar G"
+          }
+        },
+        "required": ["flow_kg_s", "pressure_bar_g", "temperature_c"],
+        "title": "SideIn",
+        "type": "object"
+      }
+    }
+  }
+}

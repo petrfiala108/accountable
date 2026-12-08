@@ -1,0 +1,8 @@
+# Heat transfer correction factors. version 0 = not calibrated (every result is flagged UNCALIBRATED).
+version: 0
+date: null
+fitted_on: null
+valid_range: null
+factors:
+  tube:  {bundle: 1.0, nozzle: 1.0, tubesheet: 1.0}
+  shell: {bundle: 1.0, nozzle: 1.0, tubesheet: 1.0}

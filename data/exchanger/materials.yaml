@@ -1,0 +1,24 @@
+# Example material data. Values are ILLUSTRATIVE: check every number against
+# EN 10028-2 (and EN 13445-3 for fatigue and creep) before using any result.
+grades:
+  P235GH:
+    standard: EN 10028-2 (example values, check)
+    reference_temperature_c: 150.0
+    temperature_c: [20.0, 100.0, 150.0, 200.0, 250.0, 300.0, 350.0, 400.0]
+    rp02_mpa:      [235.0, 198.0, 187.0, 170.0, 150.0, 132.0, 120.0, 112.0]
+    e_gpa:         [212.0, 207.0, 204.0, 199.0, 196.0, 192.0, 188.0, 184.0]
+    alpha_per_k_e6: [11.1, 12.0, 12.4, 12.7, 13.0, 13.3, 13.6, 13.9]
+  P265GH:
+    standard: EN 10028-2 (example values, check)
+    reference_temperature_c: 150.0
+    temperature_c: [20.0, 100.0, 150.0, 200.0, 250.0, 300.0, 350.0, 400.0]
+    rp02_mpa:      [265.0, 226.0, 213.0, 192.0, 171.0, 154.0, 141.0, 134.0]
+    e_gpa:         [212.0, 207.0, 204.0, 199.0, 196.0, 192.0, 188.0, 184.0]
+    alpha_per_k_e6: [11.1, 12.0, 12.4, 12.7, 13.0, 13.3, 13.6, 13.9]
+  P355GH:
+    standard: EN 10028-2 (example values, check)
+    reference_temperature_c: 150.0
+    temperature_c: [20.0, 100.0, 150.0, 200.0, 250.0, 300.0, 350.0, 400.0]
+    rp02_mpa:      [355.0, 304.0, 284.0, 255.0, 235.0, 216.0, 196.0, 167.0]
+    e_gpa:         [212.0, 207.0, 204.0, 199.0, 196.0, 192.0, 188.0, 184.0]
+    alpha_per_k_e6: [11.1, 12.0, 12.4, 12.7, 13.0, 13.3, 13.6, 13.9]

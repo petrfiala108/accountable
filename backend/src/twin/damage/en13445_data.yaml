@@ -1,0 +1,13 @@
+# EN 13445-3 Clause 18 fatigue data. Every value cites its clause.
+# NOT VERIFIED: the user must check each value against their copy of EN 13445-3 (plan risk P4).
+#
+# Phase 1 holds a single placeholder curve. Phase 5 adds the welded class curves, the
+# unwelded curve and every correction.
+placeholder_curve:
+  description: >
+    Placeholder S-N curve for the walking skeleton. Form N = n_ref * (fat_mpa / range_mpa)^m,
+    with no endurance limit (conservative). Shaped like a welded class 71 curve; NOT the standard.
+  source: placeholder, not EN 13445
+  fat_mpa: 71.0
+  n_ref: 2.0e6
+  m: 3.0

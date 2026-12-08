@@ -1,0 +1,44 @@
+[project]
+name = "precompute"
+version = "0.1.0"
+description = "Offline step-response library for the exchanger twin"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "twin",
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "cadquery>=2.4",
+    "gmsh>=4.13",
+    "meshio>=5.3",
+]
+
+[project.scripts]
+precompute = "precompute.cli:main"
+
+[tool.uv.sources]
+twin = { path = "../backend", editable = true }
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/precompute"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: needs CalculiX or takes minutes"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]

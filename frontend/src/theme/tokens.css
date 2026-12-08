@@ -1,0 +1,55 @@
+/* Brand tokens (.claude/skills/brand). Light mode ships; dark values are defined (spec C5). */
+:root {
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+
+  /* text-safe variants of the bright colours (4.5:1 on white, spec 9.2) */
+  --sea-green-text: #048a67;
+  --marigold-text: #b57f00;
+
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: var(--midnight);
+  --ink-muted: #4d6f7a;
+  --hairline: #e3eaec;
+  --radius: 8px;
+
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root[data-theme="dark"] {
+  --page: #04232e;
+  --panel: #000000;
+  --ink: var(--sea-mist);
+  --ink-muted: #8fa9b0;
+  --hairline: #0d3442;
+  --sea-green-text: #3ee6ba;
+  --marigold-text: #ffd27a;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

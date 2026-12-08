@@ -1,0 +1,62 @@
+[project]
+name = "twin"
+version = "0.1.0"
+description = "Digital twin of a shell-and-tube heat exchanger (MVP)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.8",
+    "sqlalchemy>=2.0",
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "coolprop>=6.6",
+    "msgpack>=1.0",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+twin = "twin.main:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "hypothesis>=6.100",
+    "types-pyyaml",
+    "msgpack-types",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/twin"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: needs CalculiX or takes minutes"]
+addopts = "-ra"
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["twin.thermal.*", "twin.rom.*", "twin.damage.*", "twin.quality", "twin.validity"]
+strict = true
