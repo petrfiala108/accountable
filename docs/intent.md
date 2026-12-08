@@ -31,6 +31,10 @@ Later, beyond the MVP: a full stress contour over the whole model, which needs a
 - **Input data rate:** about one measurement per second for each inlet.
 - **Damage:** fatigue (stress cycle counting with EN 13445 fatigue curves) plus creep (time at temperature and stress), combined into an accumulated damage value for each critical location.
 - **Outages:** the client buffers its measurements and resends them with their original timestamps. When the service is back, it processes them in timestamp order, so the damage history stays complete.
+- **Measurement quality:** the service checks every measurement (physical ranges, unrealistic jumps, frozen sensors, gaps). Suspicious measurements are stored and flagged but do not add damage, so a faulty sensor cannot create damage.
+- **Initial state:** when the service starts, the user can supply a known initial state or a previous operating record. Otherwise the service assumes steady state at the first measurement and flags the results until enough measured history exists.
+- **Validity of results:** every result shows whether it lies inside the precomputed and calibrated operating range. Calibration factors are kept in a separate `calibration.yaml` file with their version and valid range.
+- **Purpose:** the MVP is an operational monitoring twin (current temperatures, stresses and accumulated damage). Remaining-life prediction comes later, after validation.
 
 ## Affected users and systems
 
@@ -41,6 +45,8 @@ The MVP will be minimal: a single user runs a single service instance.
 - Use only open-source solvers.
 - The service must be fast and must not need a lot of computing power. Keeping up with one measurement per second is the minimum.
 - Precomputed results and reduced-order models are fine.
+- Until the whole calculation chain is validated against reference calculations and plant data, its results must not be used for safety decisions or to demonstrate compliance with EN 13445.
+- The combined creep-fatigue damage (a linear sum) is an MVP approximation and is labelled as such, not as a validated EN 13445 assessment.
 
 ## Success criteria
 
