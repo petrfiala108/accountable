@@ -1,3 +1,7 @@
 The project has not yet started.
 
 - 2026-12-08: `docs/intent.md` refined with the user (exchanger type, inlets, critical locations, damage method, standard, outage handling, frontend, validation). Added a parametric geometry file, STEP CAD export and CSV exports for checking results in ANSYS. Added a 3D dashboard view with stress and damage markers at the critical locations. `docs/TECH_STACK.md` cleared; it now lists only `@react-three/fiber`.
+- 2026-12-08: `docs/TECH_STACK.md` filled in with the user: Python/FastAPI/uv, SQLite, CalculiX + Gmsh offline, a Green's-function ROM, CadQuery, React + Vite + TS with R3F and uPlot, pytest + Vitest, run locally.
+- 2026-12-08: Stack reviewed with a 1D thermal-hydraulic flow model added (Gnielinski / Bell–Delaware, CoolProp), flow-dependent step responses with recursive convolution, incremental rainflow, downsampled tables, SSE, heat-transfer CSV export for ANSYS. OpenFOAM moved to "later". Two open questions added to `docs/intent.md` (fluids, outlet measurements).
+- 2026-12-08: Stress ROM convolution changed to a sliding window (exact step responses, settled history collapsed into a running sum); the exponential fit moved to "later".
+- 2026-12-08: Stack reviewed for consistency: step responses per input and per stress tensor component plus metal temperature; EN 13445 stress types, plasticity correction and creep on primary stress; `materials.yaml`; strict timestamp order and saved model state; marker coordinates in `geometry.yaml`; extra tests (flow change, temperature-dependent properties, window, restart).
