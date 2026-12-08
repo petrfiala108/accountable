@@ -61,7 +61,10 @@ class Chain:
     def __init__(self, config: Config, library: RomLibrary):
         self.config = config
         self.library = library
-        self.thermal_model = thermal.build(config.geometry)
+        self.quality_model = quality.QualityModel(config.sensors, config.geometry.fluids)
+        self.thermal_model = thermal.build(
+            config.geometry, config.grade_for("tubes"), config.calibration
+        )
         self.location_ids = tuple(loc.id for loc in config.geometry.locations)
         grades = [config.grade_for(loc.part) for loc in config.geometry.locations]
         self._rp02 = [
@@ -81,13 +84,13 @@ class Chain:
         time_s = meas.time_s
         if state is None:
             q_state = quality.initial_state()
-            outcome, mi, q_state = quality.check(meas, q_state)
+            outcome, mi, q_state = quality.check(self.quality_model, meas, q_state)
             th_state = thermal.initial_state(self.thermal_model, mi)
             bcs = thermal.location_bcs(self.thermal_model, th_state, mi)
             rom_state = convolution.initial_state(self.library, bcs, time_s)
             dmg_state = accumulate.initial_state(len(self.location_ids))
         else:
-            outcome, mi, q_state = quality.check(meas, state.quality)
+            outcome, mi, q_state = quality.check(self.quality_model, meas, state.quality)
             dt_s = (meas.ts_us - state.last_ts_us) / 1e6
             th_state, bcs = thermal.step(self.thermal_model, state.thermal, mi, dt_s)
             rom_state = state.rom
@@ -95,7 +98,7 @@ class Chain:
 
         rom_state, stresses = convolution.step(self.library, rom_state, bcs, time_s)
         dmg_state, damage, cycles = accumulate.step(
-            dmg_state, stresses, not outcome.blocking, meas.ts_us, outcome.not_assessed_s
+            dmg_state, stresses, outcome.assessed, meas.ts_us, outcome.not_assessed_s
         )
 
         input_flags = (Flag.FROM_FLAGGED_INPUT if outcome.blocking else 0) | (

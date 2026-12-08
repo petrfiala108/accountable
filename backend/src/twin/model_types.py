@@ -47,11 +47,16 @@ class Measurement:
 
 @dataclass(frozen=True)
 class ModelInput:
-    """What the 1D model is fed after the quality checks (held or interpolated values)."""
+    """What the 1D model is fed after the quality checks (held or interpolated values).
+
+    Between the previous and this input the 1D model ramps the inputs linearly; during the
+    first hold_s seconds it holds the previous inputs instead (a gap longer than the limit,
+    FR-8)."""
 
     ts_us: int
     tube: SideMeasurement
     shell: SideMeasurement
+    hold_s: float = 0.0
 
 
 @dataclass(frozen=True)

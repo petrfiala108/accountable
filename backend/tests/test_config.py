@@ -78,3 +78,66 @@ def test_calibration_changes_run_fingerprint_not_rom_key(tmp_path: Path) -> None
     assert c1.run_fingerprint(b"{}") != c2.run_fingerprint(b"{}")
     assert c1.run_fingerprint(b"{}") != c1.run_fingerprint(b'{"x":1}')
     assert c1.run_fingerprint(b"{}") == c1.run_fingerprint(b"{}")
+
+
+def test_sensors_required(tmp_path: Path) -> None:
+    d = copy_exchanger(tmp_path)
+    (d / "sensors.yaml").unlink()
+    with pytest.raises(ConfigError, match="sensors.yaml not found"):
+        load_config(d)
+
+
+def test_sensors_change_run_fingerprint_not_rom_key(tmp_path: Path) -> None:
+    d = copy_exchanger(tmp_path)
+    c1 = load_config(d)
+    edit(d / "sensors.yaml", "gap_limit_s: 10.0", "gap_limit_s: 20.0")
+    c2 = load_config(d)
+    assert c2.sensors.gap_limit_s == 20.0
+    assert c1.rom_key == c2.rom_key
+    assert c1.run_fingerprint(b"{}") != c2.run_fingerprint(b"{}")
+
+
+def test_unknown_nozzle_reference_rejected(tmp_path: Path) -> None:
+    d = copy_exchanger(tmp_path)
+    edit(d / "geometry.yaml", "bc: {nozzle: shell_in}", "bc: {nozzle: shell_side}")
+    with pytest.raises(ConfigError, match="unknown nozzle 'shell_side'"):
+        load_config(d)
+
+
+def test_baffle_spacings_must_fill_the_shell(tmp_path: Path) -> None:
+    d = copy_exchanger(tmp_path)
+    edit(d / "geometry.yaml", "spacing_mm: 300.0", "spacing_mm: 350.0")
+    with pytest.raises(ConfigError, match="baffle spacings add up to 6800 mm"):
+        load_config(d)
+
+
+def test_location_must_lie_in_its_segment(tmp_path: Path) -> None:
+    d = copy_exchanger(tmp_path)
+    edit(d / "geometry.yaml", "bc: {segment: 10}", "bc: {segment: 12}")
+    with pytest.raises(ConfigError, match="not in segment 12"):
+        load_config(d)
+
+
+def test_one_nozzle_per_side_and_role(tmp_path: Path) -> None:
+    d = copy_exchanger(tmp_path)
+    edit(
+        d / "geometry.yaml",
+        "id: tube_out, side: tube, role: outlet",
+        "id: tube_out, side: tube, role: inlet",
+    )
+    with pytest.raises(ConfigError, match="exactly one tube inlet nozzle"):
+        load_config(d)
+
+
+def test_calibrated_needs_valid_range(tmp_path: Path) -> None:
+    d = copy_exchanger(tmp_path)
+    edit(d / "calibration.yaml", "version: 0", "version: 1")
+    with pytest.raises(ConfigError, match="needs valid_range"):
+        load_config(d)
+
+
+def test_material_table_lengths(tmp_path: Path) -> None:
+    d = copy_exchanger(tmp_path)
+    edit(d / "materials.yaml", "cp_j_kgk:      [461.0, ", "cp_j_kgk:      [")
+    with pytest.raises(ConfigError, match="cp_j_kgk must have 8 values"):
+        load_config(d)

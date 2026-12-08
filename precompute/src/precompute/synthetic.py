@@ -9,6 +9,7 @@ All numbers are invented. Their only job is to have plausible sizes:
   gives little stress at steady state, as in a real fixed-tubesheet exchanger)
 * time constants 20-120 s at design flow, slower at low flow (tau ~ h^-0.5)
 * metal temperature weighted by the heat transfer coefficients of the two sides
+* the heat transfer coefficient of each flow level comes from the 1D model's correlations
 """
 
 from __future__ import annotations
@@ -18,35 +19,37 @@ from pathlib import Path
 
 import numpy as np
 from twin.config import Config
+from twin.thermal import model as thermal
 
 from precompute.library import Array, principal_direction, window_lengths, write
 
 SEED = 20261208
-H_TUBE_DESIGN_W_M2K = 3000.0  # matches the phase-1 constant in twin.thermal.model
-H_SHELL_DESIGN_W_M2K = 2000.0
-TUBE_EXPONENT = 0.8  # h ~ flow^0.8 (Dittus-Boelter-like)
-SHELL_EXPONENT = 0.6  # h ~ flow^0.6 (cross-flow-like)
 
 
 def htc_levels(config: Config) -> tuple[Array, Array]:
+    """Heat transfer coefficient per location and flow level from the 1D model's correlations
+    (steady state at the design temperatures), as the CalculiX precompute does. Shapes
+    (L, Ft) and (L, Fs)."""
     g = config.geometry
-    tube = np.array(
-        [
-            H_TUBE_DESIGN_W_M2K * (m / g.design.tube.flow_kg_s) ** TUBE_EXPONENT
-            for m in g.flow_levels.tube_kg_s
-        ]
-    )
-    shell = np.array(
-        [
-            H_SHELL_DESIGN_W_M2K * (m / g.design.shell.flow_kg_s) ** SHELL_EXPONENT
-            for m in g.flow_levels.shell_kg_s
-        ]
-    )
-    return tube, shell
+    model = thermal.build(g, config.grade_for("tubes"), thermal.UNCALIBRATED)
+    return thermal.htc_at_flow_levels(model)
 
 
-def tau_s(tau0: float, h_tube: float, h_shell: float) -> float:
-    h_design = 1.0 / (1.0 / H_TUBE_DESIGN_W_M2K + 1.0 / H_SHELL_DESIGN_W_M2K)
+def design_htc(config: Config) -> tuple[Array, Array]:
+    """Heat transfer coefficient per location at the design flows, shapes (L,) and (L,)."""
+    g = config.geometry
+    model = thermal.build(g, config.grade_for("tubes"), thermal.UNCALIBRATED)
+    mi = thermal.design_input(g, g.design.tube.flow_kg_s, g.design.shell.flow_kg_s)
+    bcs = thermal.location_bcs(model, thermal.steady(model, mi), mi)
+    return (
+        np.array([bc.tube_htc_w_m2k for bc in bcs]),
+        np.array([bc.shell_htc_w_m2k for bc in bcs]),
+    )
+
+
+def tau_s(tau0: float, h_tube: float, h_shell: float, h_tube0: float, h_shell0: float) -> float:
+    """Time constant at (h_tube, h_shell); tau0 at the design values (h_tube0, h_shell0)."""
+    h_design = 1.0 / (1.0 / h_tube0 + 1.0 / h_shell0)
     h = 1.0 / (1.0 / h_tube + 1.0 / h_shell)
     return tau0 * math.sqrt(h_design / h)
 
@@ -83,15 +86,22 @@ def parameters(config: Config) -> dict[str, Array]:
 def build_arrays(config: Config) -> tuple[dict[str, Array], Array]:
     """Returns the library arrays and tau (L, 2, Ft, Fs) for the closed-form tests."""
     p = parameters(config)
-    h_tube, h_shell = htc_levels(config)
+    h_tube, h_shell = htc_levels(config)  # (L, Ft), (L, Fs)
+    h_tube0, h_shell0 = design_htc(config)
     n_loc = len(config.geometry.locations)
-    ft, fs = len(h_tube), len(h_shell)
+    ft, fs = h_tube.shape[1], h_shell.shape[1]
     tau = np.zeros((n_loc, 2, ft, fs))
     for li in range(n_loc):
         for i in range(2):
             for a in range(ft):
                 for b in range(fs):
-                    tau[li, i, a, b] = tau_s(p["tau0"][li, i], h_tube[a], h_shell[b])
+                    tau[li, i, a, b] = tau_s(
+                        p["tau0"][li, i],
+                        h_tube[li, a],
+                        h_shell[li, b],
+                        h_tube0[li],
+                        h_shell0[li],
+                    )
     # 1 % settling of 1 - exp(-t/tau) at t = tau ln 100; x 1.5 window margin; some slack.
     t_end = math.ceil(float(tau.max()) * math.log(100.0) * 1.5) + 10
     time_s = np.arange(0.0, t_end + 1.0, 1.0)
@@ -100,7 +110,7 @@ def build_arrays(config: Config) -> tuple[dict[str, Array], Array]:
     for li in range(n_loc):
         for a in range(ft):
             for b in range(fs):
-                w_tube = h_tube[a] / (h_tube[a] + h_shell[b])
+                w_tube = h_tube[li, a] / (h_tube[li, a] + h_shell[li, b])
                 finals = (
                     np.append(p["g_tube"][li], w_tube),
                     np.append(p["g_shell"][li], 1.0 - w_tube),
@@ -114,8 +124,8 @@ def build_arrays(config: Config) -> tuple[dict[str, Array], Array]:
         "step": step,
         "pressure": p["pressure"],
         "pressure_membrane": p["membrane"],
-        "htc_tube_w_m2k": np.tile(h_tube, (n_loc, 1)),
-        "htc_shell_w_m2k": np.tile(h_shell, (n_loc, 1)),
+        "htc_tube_w_m2k": h_tube,
+        "htc_shell_w_m2k": h_shell,
         "windows_s": window_lengths(time_s, step),
         "directions": np.array([principal_direction(step[li]) for li in range(n_loc)]),
     }

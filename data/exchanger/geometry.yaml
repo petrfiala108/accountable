@@ -1,23 +1,55 @@
 # Example exchanger. Every value here is MADE UP to build and test the chain.
 # Replace with the real exchanger's data before any validation (spec R11, open question 3).
 name: Example exchanger E-101
-version: 1
+version: 2
 example: true
 
 shell:
-  inner_diameter_mm: 800.0
+  inner_diameter_mm: 600.0
   thickness_mm: 12.0
   length_mm: 6000.0          # between the tubesheets
 channel:
-  inner_diameter_mm: 800.0
+  inner_diameter_mm: 600.0
   thickness_mm: 14.0
   length_mm: 800.0
 tubesheet:
   thickness_mm: 80.0
+  type: fixed
+  simplified_equivalent:     # equivalent solid plate, EN 13445-3 Clause 13
+    e_ratio: 0.35            # E* / E (example; depends on the ligament efficiency)
+    nu: 0.32                 # nu*
 tubes:
   count: 400
   outer_diameter_mm: 19.05
   wall_mm: 1.65
+  pitch_mm: 25.4
+  layout_deg: 30             # 30 (triangular), 45 (rotated square) or 90 (square)
+  passes: 1
+  joint: welded              # expanded | welded | both
+
+baffles:                     # single segmental; clearances are diametral (Bell-Delaware)
+  count: 17
+  spacing_mm: 300.0          # central spacing
+  inlet_spacing_mm: 600.0    # tubesheet B (shell inlet) to the first baffle
+  outlet_spacing_mm: 600.0   # last baffle to tubesheet A (shell outlet)
+  cut_percent: 25.0
+  shell_to_baffle_clearance_mm: 4.0
+  tube_to_baffle_clearance_mm: 0.8
+  bundle_to_shell_clearance_mm: 13.0
+  sealing_strip_pairs: 1
+
+# Axis x along the exchanger: tubesheet A at x = 0 (tube inlet), tubesheet B at x = shell length.
+# The tube fluid enters at tubesheet A; with one pass it flows +x. The shell fluid flows from its
+# inlet nozzle to its outlet nozzle (here -x, counterflow).
+nozzles:
+  - {id: tube_in, side: tube, role: inlet, inner_diameter_mm: 150.0, thickness_mm: 7.1,
+     position_mm: [-500.0, 314.0, 0.0], orientation: [0.0, 1.0, 0.0]}
+  - {id: tube_out, side: tube, role: outlet, inner_diameter_mm: 150.0, thickness_mm: 7.1,
+     position_mm: [6500.0, 314.0, 0.0], orientation: [0.0, 1.0, 0.0]}
+  - {id: shell_in, side: shell, role: inlet, inner_diameter_mm: 200.0, thickness_mm: 8.0,
+     position_mm: [5700.0, 312.0, 0.0], orientation: [0.0, 1.0, 0.0]}
+  - {id: shell_out, side: shell, role: outlet, inner_diameter_mm: 200.0, thickness_mm: 8.0,
+     position_mm: [300.0, -312.0, 0.0], orientation: [0.0, -1.0, 0.0]}
 
 fluids:                      # CoolProp names
   tube: Water
@@ -30,14 +62,12 @@ materials:                   # part -> grade in materials.yaml
   tubes: P235GH
   nozzles: P265GH
 
-# Axis x along the exchanger: tubesheet A at x = 0 (tube inlet), tubesheet B at x = shell length.
-# The tube fluid flows +x, the shell fluid flows -x (counterflow).
-segments: 20
+segments: 20                 # 1D segments along x (per tube pass)
 
 locations:
   - id: tubesheet_shell
     name: Tubesheet to shell
-    position_mm: [0.0, 412.0, 0.0]
+    position_mm: [0.0, 306.0, 0.0]
     part: tubesheet
     stress_type: structural
     weld_class: 71
@@ -53,15 +83,15 @@ locations:
     bc: {segment: 0}
   - id: shell_inlet_nozzle
     name: Shell inlet nozzle
-    position_mm: [5500.0, 412.0, 0.0]
+    position_mm: [5700.0, 312.0, 0.0]
     part: nozzles
     stress_type: structural
     weld_class: 71
     thickness_mm: 12.0
-    bc: {segment: 19}
+    bc: {nozzle: shell_in}
   - id: shell_body
     name: Shell body
-    position_mm: [3000.0, 0.0, 406.0]
+    position_mm: [3000.0, 0.0, 306.0]
     part: shell
     stress_type: total
     surface: as_rolled

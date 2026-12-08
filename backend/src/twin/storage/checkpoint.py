@@ -18,7 +18,7 @@ from twin.quality import QualityState
 from twin.rom.convolution import InputWindow, LocationRomState, RomState
 from twin.thermal.model import ThermalState
 
-CHECKPOINT_VERSION = 1
+CHECKPOINT_VERSION = 2  # 2: transient 1D state and quality state (phase 2)
 
 
 @dataclasses.dataclass(frozen=True)

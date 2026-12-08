@@ -1,0 +1,15 @@
+# Instrument limits for the data-quality checks (FR-6..8). Example values: set them from the
+# instrument data sheets and the plant's operating envelope.
+# Units are those of the API: kg/s, bar g, degC; rates are per second.
+sample_interval_s: 1.0             # nominal; a longer interval is a gap (GAP_FILLED)
+gap_limit_s: 10.0                  # FR-8: up to this, interpolate; longer, hold and not assess
+energy_balance_tolerance: 0.10     # ENERGY_BALANCE: duties differ by more than 10 %
+energy_balance_min_delta_k: 2.0    # no balance check when both sides change less than this
+
+signals:
+  tube_flow_kg_s:       {min: 0.0,   max: 30.0,  max_rate_per_s: 10.0, frozen_s: 900.0}
+  tube_pressure_bar_g:  {min: -1.0,  max: 40.0,  max_rate_per_s: 5.0,  frozen_s: 900.0}
+  tube_temperature_c:   {min: -20.0, max: 350.0, max_rate_per_s: 20.0, frozen_s: 900.0}
+  shell_flow_kg_s:      {min: 0.0,   max: 60.0,  max_rate_per_s: 20.0, frozen_s: 900.0}
+  shell_pressure_bar_g: {min: -1.0,  max: 16.0,  max_rate_per_s: 5.0,  frozen_s: 900.0}
+  shell_temperature_c:  {min: -20.0, max: 250.0, max_rate_per_s: 20.0, frozen_s: 900.0}
